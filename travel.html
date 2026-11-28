@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测一测，你的假期本命旅行方式</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#0ea5e9',
+        soft: '#f0f9ff',
+      },
+      fontFamily: {
+        sans: ['system-ui', 'sans-serif'],
+      },
+    }
+  }
+}
+</script>
+<style type="text/tailwindcss">
+@layer utilities {
+  .card-shadow {
+    box-shadow: 0 10px 30px rgba(14, 165, 233, 0.12);
+  }
+  .btn-hover {
+    transition: all 0.25s ease;
+  }
+  .btn-hover:hover {
+    transform: translateY(-2px);
+  }
+}
+</style>
+</head>
+<body class="bg-soft min-h-screen">
+<div id="app" class="max-w-xl mx-auto px-4 py-8">
+  <div id="page-home" class="block">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <h1 class="text-[clamp(1.7rem,4vw,2.2rem)] font-bold text-gray-800 mb-2">测一测，你的假期本命旅行方式</h1>
+      <p class="text-gray-500 mb-6">找到最适配你性格的出行节奏</p>
+      <div class="text-left space-y-3 mb-8">
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>出行节奏｜赶行程还是慢躺平</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>目的地偏好｜山野/城市/海边</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>同行模式｜独行、好友还是结伴</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>旅行意义｜打卡、治愈或是奇遇</span>
+        </div>
+      </div>
+      <button onclick="startTest()" class="bg-primary text-white w-full py-4 rounded-2xl text-lg font-medium btn-hover">点击测试 →</button>
+      <p class="text-xs text-gray-400 mt-6">趣味测试仅供娱乐，规划快乐假期参考</p>
+    </div>
+  </div>
+  <div id="page-question" class="hidden">
+    <div class="bg-white rounded-3xl p-6 card-shadow">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-sm text-gray-400">题目 <span id="q-index">1</span>/12</span>
+        <div class="w-2/3 h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 8.333%"></div>
+        </div>
+      </div>
+      <h2 id="q-title" class="text-lg font-semibold text-gray-800 mb-6"></h2>
+      <div id="opt-wrap" class="space-y-3"></div>
+    </div>
+  </div>
+  <div id="page-result" class="hidden">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <p class="text-gray-500 mb-2">你的本命旅行方式是</p>
+      <h2 id="res-name" class="text-2xl font-bold text-primary mb-4"></h2>
+      <div id="res-desc" class="text-gray-600 text-left leading-relaxed mb-8"></div>
+      <button onclick="restart()" class="border border-primary text-primary w-full py-3 rounded-2xl font-medium btn-hover">重新测试</button>
+    </div>
+  </div>
+</div>
+<script>
+const resultList = [
+  {id:"slow",name:"慢游躺平式旅行",desc:"拒绝早起赶景点，酒店睡到自然醒。不用密密麻麻的行程，走到哪算哪，吃当地小吃、随便逛逛街巷，旅行的核心是放松休息，而不是赶路打卡。"},
+  {id:"hike",name:"山野徒步探险旅行",desc:"偏爱山林、溪流、云海，喜欢徒步爬山。享受登高之后开阔的风景，愿意为小众美景吃苦，热爱大自然带来的治愈感，偏爱人少原生态的地方。"},
+  {id:"citywalk",name:"城市漫步旅行",desc:"喜欢在老城街巷citywalk，逛博物馆、老街区、独立小店。慢慢感受一座城市的人文气息，发掘城市里藏着的故事，热爱烟火与文艺结合的氛围。"},
+  {id:"seaside",name:"海边放空旅行",desc:"大海是你的精神解药。看日出日落、听海浪，踩沙滩吹海风，不需要太多娱乐项目，单单待在海边发呆就足够治愈，适合想卸下压力的你。"},
+  {id:"food",name:"美食觅食专项旅行",desc:"旅行的第一目标就是吃！做美食攻略，打卡本地老店、特色小吃，为一口地道风味奔赴一座城，景点只是顺路，美食才是此行主角。"},
+  {id:"solo",name:"独行随心旅行",desc:"一个人出发，自由度拉满。不用迁就别人的喜好，随时更改路线，享受独处、和自己对话，在路上偶遇陌生人，接纳一切未知的惊喜。"},
+  {id:"culture",name:"人文古迹研学旅行",desc:"偏爱古镇、古建、古迹，喜欢历史厚重的地方。看碑刻、古建筑，了解背后典故，比起热闹，更偏爱沉静、有底蕴、能沉淀思考的目的地。"},
+  {id:"road",name:"自驾公路旅行",desc:"喜欢自驾在路上的自由，沿着公路边走边停，随时停下看风景。偏爱开阔视野，行程弹性很大，喜欢这种无拘无束、奔赴远方的流动感。"},
+  {id:"resort",name:"度假酒店躺旅",desc:"选一间环境好的度假村，泡温泉、看风景、享受配套服务。不往外跑，把酒店本身当成目的地，主打轻奢松弛，沉浸式享受服务。"},
+  {id:"theme",name:"主题打卡旅行",desc:"有明确主题：动漫圣地、乐园、花海、古镇集群。提前做好完整攻略，目标清晰，挨个打卡收集，完成清单会带给你满满的成就感。"},
+];
+const questions = [
+{title:"同行伙伴你偏好？",opt:[{txt:"独自出发，自由自在",score:"solo"},{txt:"节奏一致的好友",score:"slow"},{txt:"多人热闹组队",score:"theme"},{txt:"家人一起轻松度假",score:"resort"}]},
+{title:"最不能接受旅行里？",opt:[{txt:"早起赶行程",score:"slow"},{txt:"人挤人全是游客",score:"hike"},{txt:"走马观花看不懂",score:"culture"},{txt:"行程被随意改动",score:"theme"}]},
+{title:"看到好看风景你会？",opt:[{txt:"静静坐着发呆很久",score:"seaside"},{txt:"走到近处去探索",score:"hike"},{txt:"拍照打卡记录",score:"theme"},{txt:"感受氛围，很少拍照",score:"solo"}]},
+{title:"旅行预算优先花在？",opt:[{txt:"好吃的特色美食",score:"food"},{txt:"舒服的住宿环境",score:"resort"},{txt:"交通、油费路费",score:"road"},{txt:"门票、导览讲解",score:"culture"}]},
+{title:"更喜欢哪种住宿？",opt:[{txt:"景观好的度假民宿",score:"resort"},{txt:"靠近山林的农家",score:"hike"},{txt:"老城区平价客栈",score:"citywalk"},{txt:"干净方便就行",score:"solo"}]},
+{title:"路上更在意？",opt:[{txt:"不用赶路，轻松自在",score:"slow"},{txt:"沿途随时可以停车",score:"road"},{txt:"能吃到地道味道",score:"food"},{txt:"风景开阔治愈",score:"seaside"}]},
+{title:"周末短途优先选？",opt:[{txt:"城市周边徒步",score:"hike"},{txt:"市区老街探店",score:"citywalk"},{txt:"近郊海边走走",score:"seaside"},{txt:"就近找好吃的",score:"food"}]},
+{title:"你愿意长时间坐车吗？",opt:[{txt:"不太愿意，怕疲惫",score:"slow"},{txt:"愿意，沿途看风景",score:"road"},{txt:"短途可以，久了不行",score:"citywalk"},{txt:"为美食不怕赶路",score:"food"}]},
+{title:"季节出行偏好？",opt:[{txt:"夏天去海边",score:"seaside"},{txt:"春秋进山徒步",score:"hike"},{txt:"秋天逛古城古镇",score:"culture"},{txt:"冬天泡温泉度假",score:"resort"}]},
+{title:"你喜欢做旅行手账、相册吗？",opt:[{txt:"会整理照片记录",score:"theme"},{txt:"偶尔存几张喜欢的",score:"citywalk"},{txt:"很少专门整理",score:"slow"},{txt:"随心，不刻意记录",score:"solo"}]},
+{title:"交通方式更喜欢？",opt:[{txt:"自驾自由停靠",score:"road"},{txt:"地铁公交逛城市",score:"citywalk"},{txt:"高铁直达目的地",score:"food"},{txt:"包车省心度假",score:"resort"}]},
+{title:"你更偏向？",opt:[{txt:"低消耗、松弛治愈",score:"slow"},{txt:"充满新鲜感探索",score:"solo"},{txt:"沉浸式感受人文",score:"culture"},{txt:"感官享受（美食海景）",score:"seaside"}]},
+  ];
+let current = 0;
+let score = {};
+resultList.forEach(r=>score[r.id]=0);
+function startTest(){document.getElementById("page-home").classList.add("hidden");document.getElementById("page-question").classList.remove("hidden");showQuestion();}
+function showQuestion(){
+  const q = questions[current];
+  document.getElementById("q-index").innerText = current+1;
+  document.getElementById("q-title").innerText = q.title;
+  document.getElementById("progress-bar").style.width = ((current+1)/questions.length*100)+"%";
+  const wrap = document.getElementById("opt-wrap");wrap.innerHTML="";
+  q.opt.forEach(o=>{
+    const btn = document.createElement("button");
+    btn.className = "w-full text-left p-4 border border-gray-100 rounded-xl hover:bg-primary/5 hover:border-primary/40 transition-all";
+    btn.innerText = o.txt;
+    btn.onclick = ()=>{score[o.score]++;current++;if(current>=questions.length){showResult();}else{showQuestion();}}
+    wrap.appendChild(btn);
+  })
+}
+function showResult(){
+  document.getElementById("page-question").classList.add("hidden");
+  document.getElementById("page-result").classList.remove("hidden");
+  let maxS=-1,maxId="";for(let k in score){if(score[k]>maxS){maxS=score[k];maxId=k;}}
+  const res = resultList.find(x=>x.id===maxId);
+  document.getElementById("res-name").innerText = res.name;
+  document.getElementById("res-desc").innerText = res.desc;
+}
+function restart(){current=0;score={};resultList.forEach(r=>score[r.id]=0);document.getElementById("page-result").classList.add("hidden");document.getElementById("page-home").classList.remove("hidden");document.getElementById("page-home").classList.add("block");}
+</script>
+</body>
+</html>

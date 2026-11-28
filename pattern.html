@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测一测，你的本命国风纹样</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#b91c1c',
+        soft: '#fef2f2',
+      },
+      fontFamily: {
+        sans: ['system-ui', 'sans-serif'],
+      },
+    }
+  }
+}
+</script>
+<style type="text/tailwindcss">
+@layer utilities {
+  .card-shadow {
+    box-shadow: 0 10px 30px rgba(185, 28, 28, 0.12);
+  }
+  .btn-hover {
+    transition: all 0.25s ease;
+  }
+  .btn-hover:hover {
+    transform: translateY(-2px);
+  }
+}
+</style>
+</head>
+<body class="bg-soft min-h-screen">
+<div id="app" class="max-w-xl mx-auto px-4 py-8">
+  <div id="page-home" class="block">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <h1 class="text-[clamp(1.7rem,4vw,2.2rem)] font-bold text-gray-800 mb-2">测一测，你的本命国风纹样</h1>
+      <p class="text-gray-500 mb-6">独属于你的传统纹样，藏着你的气质</p>
+      <div class="text-left space-y-3 mb-8">
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span纹样寓意｜吉祥、清雅、热烈或是沉静</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>气质匹配｜纹样自带的国风氛围感</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>审美偏好｜繁复华丽or简约含蓄</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>性格底色｜纹样背后的东方浪漫</span>
+        </div>
+      </div>
+      <button onclick="startTest()" class="bg-primary text-white w-full py-4 rounded-2xl text-lg font-medium btn-hover">点击测试 →</button>
+      <p class="text-xs text-gray-400 mt-6">趣味测试仅供娱乐，国风美学向</p>
+    </div>
+  </div>
+  <div id="page-question" class="hidden">
+    <div class="bg-white rounded-3xl p-6 card-shadow">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-sm text-gray-400">题目 <span id="q-index">1</span>/12</span>
+        <div class="w-2/3 h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 8.333%"></div>
+        </div>
+      </div>
+      <h2 id="q-title" class="text-lg font-semibold text-gray-800 mb-6"></h2>
+      <div id="opt-wrap" class="space-y-3"></div>
+    </div>
+  </div>
+  <div id="page-result" class="hidden">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <p class="text-gray-500 mb-2">你的本命国风纹样是</p>
+      <h2 id="res-name" class="text-2xl font-bold text-primary mb-4"></h2>
+      <div id="res-desc" class="text-gray-600 text-left leading-relaxed mb-8"></div>
+      <button onclick="restart()" class="border border-primary text-primary w-full py-3 rounded-2xl font-medium btn-hover">重新测试</button>
+    </div>
+  </div>
+</div>
+<script>
+const resultList = [
+  {id:"cloud",name:"祥云纹",desc:"吉祥舒展，温柔包容。线条流畅婉转，寓意祥瑞顺遂。你性格温润，待人宽厚，不喜尖锐冲突，自带平和舒展的气质，是大家眼里温和靠谱的人。"},
+  {id:"peony",name:"牡丹纹",desc:"雍容华贵，大气明艳。花开富贵，热烈从容。内心自信舒展，不怯于展露光彩，落落大方，有底气，偏爱饱满盛大、热烈美好的事物。"},
+  {id:"lotus",name:"莲纹（莲花）",desc:"清雅自持，干净通透。出淤泥而不染，自带清冷干净的气质。你有自己的原则，不随波逐流，偏爱安静素雅、含蓄内敛的美感。"},
+  {id:"bat",name:"蝙蝠纹",desc:"谐音“福”，福气绵长，低调讨喜。不张扬，藏福于纹样之中。你不喜高调炫耀，默默积攒好运，内心向往安稳福气，简单知足。"},
+  {id:"ruyi",name:"如意纹",desc:"婉转循环，万事顺遂。线条圆润回环，寓意称心如意。处事圆融，懂得变通，期待生活少波折，所求之事慢慢如愿。"},
+  {id:"water",name:"水波纹",desc:"灵动绵延，生生不息。流水无形，随势而变。心思通透灵活，适应力很强，情绪流动自然，不喜固化刻板的规矩。"},
+  {id:"kylin",name:"麒麟纹",desc:"仁兽祥瑞，温和有力量。麒麟主仁厚、贤才，外表端庄，内心有风骨。有底线有格局，有才情，待人仁善，自带稳重贵气。"},
+  {id:"twig",name:"缠枝纹",desc:"连绵缠绕，生生不息。枝蔓相连，繁花不断，寓意绵长永恒。重感情、念旧，珍惜长久羁绊，喜欢温柔繁复、层层递进的浪漫。"},
+  {id:"thunder",name:"雷纹（回纹）",desc:"规整往复，简洁厚重。连绵不断，富贵不断头。性格沉稳克制，秩序感强，做事踏实有耐心，偏爱简约规整、古朴大气的审美。"},
+  {id:"phoenix",name:"凤纹",desc:"灵秀翩跹，风华独绝。凤为灵鸟，灵动高雅，自带风骨。有自己的追求，不愿平庸，审美精致，灵气十足，不甘流于俗套。"},
+];
+const questions = [
+{title:"纹样繁复程度你选？",opt:[{txt:"简约线条，干净利落",score:"thunder"},{txt:"流畅婉转，疏密适中",score:"cloud"},{txt:"层层缠绕，繁复浪漫",score:"twig"},{txt:"华丽饱满，繁花盛放",score:"peony"}]},
+{title:"你向往的祝福是？",opt:[{txt:"平安顺遂，万事吉祥",score:"cloud"},{txt:"福气常伴，安稳知足",score:"bat"},{txt:"称心如意，少遇波折",score:"ruyi"},{txt:"才华得遇，贵人相伴",score:"kylin"}]},
+{title:"你对待感情和羁绊？",opt:[{txt:"希望长久绵长",score:"twig"},{txt:"随缘，不强求羁绊",score:"lotus"},{txt:"珍惜当下自在流动",score:"water"},{txt:"君子之交淡如水",score:"kylin"}]},
+{title:"审美上更偏向？",opt:[{txt:"古朴厚重，克制内敛",score:"thunder"},{txt:"含蓄留白，意境为先",score:"lotus"},{txt:"吉祥讨喜，寓意优先",score:"bat"},{txt:"飘逸灵动，仙气十足",score:"phoenix"}]},
+{title:"传统神兽里你更喜欢？",opt:[{txt:"麒麟，仁厚有德",score:"kylin"},{txt:"凤凰，风华灵秀",score:"phoenix"},{txt:"不偏爱神兽，偏爱花草",score:"peony"},{txt:"偏爱云水自然纹样",score:"water"}]},
+{title:"一件新国风衣服，你优先看？",opt:[{txt:"纹样寓意好不好",score:"bat"},{txt:"线条顺不顺，舒不舒服",score:"cloud"},{txt:"会不会太花哨",score:"thunder"},{txt:"有没有独特灵气",score:"phoenix"}]},
+{title:"你对待好运的态度？",opt:[{txt:"知足，小福就很好",score:"bat"},{txt:"期盼万事称心",score:"ruyi"},{txt:"福气慢慢积攒",score:"twig"},{txt:"顺其自然不强求",score:"lotus"}]},
+{title:"做事风格？",opt:[{txt:"稳步有序，按节奏来",score:"thunder"},{txt:"灵活调整随机应变",score:"water"},{txt:"从容不迫气场稳定",score:"peony"},{txt:"温和推进不施压",score:"cloud"}]},
+{title:"你欣赏什么样的人？",opt:[{txt:"宽厚包容，待人温和",score:"cloud"},{txt:"心怀仁善，有风骨",score:"kylin"},{txt:"清雅自持不盲从",score:"lotus"},{txt:"灵动有才，风华出众",score:"phoenix"}]},
+{title:"看到连绵回环的回纹，你的感受？",opt:[{txt:"规整耐看，很安心",score:"thunder"},{txt:"有点单调不够灵动",score:"water"},{txt:"寓意生生不息很好",score:"twig"},{txt:"少一点浪漫感",score:"phoenix"}]},
+{title:"挑选礼物纹样，你优先送？",opt:[{txt:"祥云如意，祝顺遂",score:"ruyi"},{txt:"蝙蝠纹样送福气",score:"bat"},{txt:"缠枝莲祝长久",score:"twig"},{txt:"牡丹祝前程盛放",score:"peony"}]},
+{title:"你喜欢惊喜吗？",opt:[{txt:"喜欢温和的小惊喜",score:"ruyi"},{txt:"偏爱盛大热烈的惊喜",score:"peony"},{txt:"随缘，惊喜可有可无",score:"lotus"},{txt:"流动里自然遇见惊喜",score:"water"}]},
+];
+
+let current = 0;
+let score = {};
+resultList.forEach(r=>score[r.id]=0);
+function startTest(){document.getElementById("page-home").classList.add("hidden");document.getElementById("page-question").classList.remove("hidden");showQuestion();}
+function showQuestion(){
+  const q = questions[current];
+  document.getElementById("q-index").innerText = current+1;
+  document.getElementById("q-title").innerText = q.title;
+  document.getElementById("progress-bar").style.width = ((current+1)/questions.length*100)+"%";
+  const wrap = document.getElementById("opt-wrap");wrap.innerHTML="";
+  q.opt.forEach(o=>{
+    const btn = document.createElement("button");
+    btn.className = "w-full text-left p-4 border border-gray-100 rounded-xl hover:bg-primary/5 hover:border-primary/40 transition-all";
+    btn.innerText = o.txt;
+    btn.onclick = ()=>{score[o.score]++;current++;if(current>=questions.length){showResult();}else{showQuestion();}}
+    wrap.appendChild(btn);
+  })
+}
+function showResult(){
+  document.getElementById("page-question").classList.add("hidden");
+  document.getElementById("page-result").classList.remove("hidden");
+  let maxS=-1,maxId="";for(let k in score){if(score[k]>maxS){maxS=score[k];maxId=k;}}
+  const res = resultList.find(x=>x.id===maxId);
+  document.getElementById("res-name").innerText = res.name;
+  document.getElementById("res-desc").innerText = res.desc;
+}
+function restart(){current=0;score={};resultList.forEach(r=>score[r.id]=0);document.getElementById("page-result").classList.add("hidden");document.getElementById("page-home").classList.remove("hidden");document.getElementById("page-home").classList.add("block");}
+</script>
+</body>
+</html>

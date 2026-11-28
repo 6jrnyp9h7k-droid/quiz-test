@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测一测，你的本命小游戏类型</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#f472b6',
+        soft: '#fdf2f8',
+      },
+      fontFamily: {
+        sans: ['system-ui', 'sans-serif'],
+      },
+    }
+  }
+}
+</script>
+<style type="text/tailwindcss">
+@layer utilities {
+  .card-shadow {
+    box-shadow: 0 10px 30px rgba(244, 114, 182, 0.12);
+  }
+  .btn-hover {
+    transition: all 0.25s ease;
+  }
+  .btn-hover:hover {
+    transform: translateY(-2px);
+  }
+}
+</style>
+</head>
+<body class="bg-soft min-h-screen">
+<div id="app" class="max-w-xl mx-auto px-4 py-8">
+  <!-- 首页 -->
+  <div id="page-home" class="block">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <h1 class="text-[clamp(1.7rem,4vw,2.2rem)] font-bold text-gray-800 mb-2">测一测，你的本命小游戏类型</h1>
+      <p class="text-gray-500 mb-6">凭你的偏好，匹配最戳你的游戏品类</p>
+      <div class="text-left space-y-3 mb-8">
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>游玩节奏｜快慢随你心意</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>爽点偏好｜抓住你的快乐点</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>游玩状态｜匹配你的休闲模式</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>游戏气质｜找到本命游戏赛道</span>
+        </div>
+      </div>
+      <button onclick="startTest()" class="bg-primary text-white w-full py-4 rounded-2xl text-lg font-medium btn-hover">点击测试 →</button>
+      <p class="text-xs text-gray-400 mt-6">趣味测试仅供娱乐，找到你的本命小游戏</p>
+    </div>
+  </div>
+
+  <!-- 答题页 -->
+  <div id="page-question" class="hidden">
+    <div class="bg-white rounded-3xl p-6 card-shadow">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-sm text-gray-400">题目 <span id="q-index">1</span>/12</span>
+        <div class="w-2/3 h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 8.333%"></div>
+        </div>
+      </div>
+      <h2 id="q-title" class="text-lg font-semibold text-gray-800 mb-6"></h2>
+      <div id="opt-wrap" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="page-result" class="hidden">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <p class="text-gray-500 mb-2">你的本命小游戏类型是</p>
+      <h2 id="res-name" class="text-2xl font-bold text-primary mb-4"></h2>
+      <div id="res-desc" class="text-gray-600 text-left leading-relaxed mb-8"></div>
+      <button onclick="restart()" class="border border-primary text-primary w-full py-3 rounded-2xl font-medium btn-hover">重新测试</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 结果池
+const resultList = [
+  {id:"解谜",name:"中式悬疑解谜",desc:"你天生就吃悬念和氛围感这一套！喜欢跟着剧情挖伏笔、层层抽丝剥茧，比起无脑爽，你更享受被故事牵动情绪的感觉，适合埋线索、重叙事的中式悬疑解谜游戏。"},
+  {id:"合成",name:"合成经营",desc:"解压天花板选手！享受点点点、合并升级的正向反馈，不喜欢烧脑压力，喜欢慢慢攒资源、搭建属于自己的小世界，节奏松弛，治愈感拉满。"},
+  {id:"换装",name:"换装家园",desc:"审美选手本人！热衷于搭配、捏脸、布置家园，好看大于一切，愿意为颜值、氛围感、精致细节停留，是画面和穿搭向内容的核心受众。"},
+  {id:"放置",name:"放置挂机",desc:"佛系懒人玩家！不想占用太多精力，上线收收奖励就很满足，喜欢低负担长线养成，不用高强度操作，适合碎片时间随手打开。"},
+  {id:"消除",name:"消除闯关",desc:"简单直接快乐党！追求即时反馈，一局时间短，随时开随时停，喜欢清晰的目标和清脆的通关爽感，是非常经典的轻休闲受众。"},
+  {id:"建造",name:"模拟建造",desc:"创造欲爆棚！热爱规划、布局、搭建，喜欢按照自己想法改造世界，享受从零到一搭建出完整版图的成就感。"},
+  {id:"种菜",name:"休闲种菜",desc:"慢生活爱好者！偏爱田园松弛感，养成、收获是你的快乐源泉，讨厌紧张对抗，适合田园、农场类治愈向小游戏。"},
+  {id:"文字",name:"文字脑洞",desc:"脑洞爱好者！喜欢玩文字梗、谜题、脑洞反转，不爱复杂操作，偏爱靠文字和创意带来惊喜，很吃创意向内容。"},
+  {id:"slg",name:"轻度SLG",desc:"策略爱好者！喜欢排兵布阵、资源规划，愿意研究搭配和打法，能接受长线养成，享受靠思考拿到胜利的成就感。"},
+  {id:"剧情",name:"剧情选择类",desc:"剧情脑！你最看重故事走向，在意角色和结局，愿意为不同分支反复体验，是互动叙事、多结局游戏的忠实受众。"},
+];
+// 题目 32题，每题4个选项绑定result id
+const questions = [
+{
+    title:"刷短视频，最容易被什么留住？",
+    opt:[
+      {txt:"氛围感拉满的悬疑反转片段",score:"解谜"},
+      {txt:"好看的穿搭、场景布置",score:"换装"},
+      {txt:"种菜收割，田园治愈画面",score:"种菜"},
+      {txt:"文字脑洞反转小段子",score:"文字"},
+    ]
+  },
+{
+    title:"玩游戏，最讨厌下面哪一种？",
+    opt:[
+      {txt:"没有剧情，单纯点点",score:"剧情"},
+      {txt:"需要一直动脑算策略",score:"放置"},
+      {txt:"节奏太快，一直赶进度",score:"合成"},
+      {txt:"操作复杂，上手门槛高",score:"消除"},
+    ]
+  },
+{
+    title:"你更偏爱哪种快乐？",
+    opt:[
+      {txt:"解开谜题，恍然大悟",score:"解谜"},
+      {txt:"合成升级，不断变厉害",score:"合成"},
+      {txt:"搭建家园，自由创造",score:"建造"},
+      {txt:"种田收获，安稳治愈",score:"种菜"},
+    ]
+  },
+{
+    title:"如果看小说，你优先选？",
+    opt:[
+      {txt:"多结局互动故事",score:"剧情"},
+      {txt:"轻松种田日常文",score:"种菜"},
+      {txt:"悬疑探案故事",score:"解谜"},
+      {txt:"脑洞反转短文",score:"文字"},
+    ]
+  },
+{
+    title:"做选择的时候，你？",
+    opt:[
+      {txt:"看好不好看，颜值优先",score:"换装"},
+      {txt:"看省不省事，轻松优先",score:"放置"},
+      {txt:"看有没有策略发挥空间",score:"slg"},
+      {txt:"看能不能快速拿到结果",score:"消除"},
+    ]
+  },
+{
+    title:"朋友约你玩小游戏，你拒绝理由大概率是？",
+    opt:[
+      {txt:"没有有意思的故事",score:"剧情"},
+      {txt:"要费脑子排兵布阵",score:"slg"},
+      {txt:"画面不好看，提不起兴趣",score:"换装"},
+      {txt:"一局时间太长",score:"消除"},
+    ]
+  },
+{
+    title:"你怎么看待长线养成？",
+    opt:[
+      {txt:"慢慢挂机收奖励很舒服",score:"放置"},
+      {txt:"可以研究搭配策略就很有趣",score:"slg"},
+      {txt:"有剧情陪伴我就愿意养",score:"剧情"},
+      {txt:"养成可以用来打扮角色",score:"换装"},
+    ]
+  },
+{
+    title:"广告素材里，哪一类最容易点进去？",
+    opt:[
+      {txt:"悬疑钩子，悬念拉满",score:"解谜"},
+      {txt:"家园建造，改造前后对比",score:"建造"},
+      {txt:"穿搭、绝美场景展示",score:"换装"},
+      {txt:"文字反转，意想不到",score:"文字"},
+    ]
+  },
+{
+    title:"你喜欢挑战吗？",
+    opt:[
+      {txt:"喜欢解谜类脑力挑战",score:"解谜"},
+      {txt:"喜欢策略对抗类挑战",score:"slg"},
+      {txt:"喜欢闯关拿奖励的小挑战",score:"消除"},
+      {txt:"不太喜欢挑战，只想放松",score:"放置"},
+    ]
+  },
+{
+    title:"解压的时候，你需要？",
+    opt:[
+      {txt:"点点合成，不断升级",score:"合成"},
+      {txt:"消除色块，清脆音效",score:"消除"},
+      {txt:"种田浇水，慢慢收获",score:"种菜"},
+      {txt:"搭建改造，随心所欲",score:"建造"},
+    ]
+  },
+{
+    title:"做梦，你更容易梦到？",
+    opt:[
+      {txt:"悬疑、神秘事件",score:"解谜"},
+      {txt:"搭建新房子、改造空间",score:"建造"},
+      {txt:"田园乡间，悠闲种地",score:"种菜"},
+      {txt:"奇妙文字脑洞故事",score:"文字"},
+    ]
+  },
+{
+    title:"你讨厌一成不变吗？",
+    opt:[
+      {txt:"讨厌！期待剧情不断反转",score:"剧情"},
+      {txt:"讨厌！期待文字脑洞新花样",score:"文字"},
+      {txt:"还好，稳定挂机也很治愈",score:"放置"},
+      {txt:"还好，慢慢合成升级就满足",score:"合成"},
+    ]
+  },
+  ];
+
+let current = 0;
+let score = {};
+resultList.forEach(r=>score[r.id]=0);
+
+function startTest(){
+  document.getElementById("page-home").classList.add("hidden");
+  document.getElementById("page-question").classList.remove("hidden");
+  showQuestion();
+}
+function showQuestion(){
+  const q = questions[current];
+  document.getElementById("q-index").innerText = current+1;
+  document.getElementById("q-title").innerText = q.title;
+  document.getElementById("progress-bar").style.width = ((current+1)/questions.length*100)+"%";
+  const wrap = document.getElementById("opt-wrap");
+  wrap.innerHTML = "";
+  q.opt.forEach(o=>{
+    const btn = document.createElement("button");
+    btn.className = "w-full text-left p-4 border border-gray-100 rounded-xl hover:bg-primary/5 hover:border-primary/40 transition-all";
+    btn.innerText = o.txt;
+    btn.onclick = ()=>{
+      score[o.score]++;
+      current++;
+      if(current >= questions.length){
+        showResult();
+      }else{
+        showQuestion();
+      }
+    }
+    wrap.appendChild(btn);
+  })
+}
+function showResult(){
+  document.getElementById("page-question").classList.add("hidden");
+  document.getElementById("page-result").classList.remove("hidden");
+  // 找最高分
+  let maxS = -1;
+  let maxId = "";
+  for(let k in score){
+    if(score[k]>maxS){
+      maxS = score[k];
+      maxId = k;
+    }
+  }
+  const res = resultList.find(x=>x.id===maxId);
+  document.getElementById("res-name").innerText = res.name;
+  document.getElementById("res-desc").innerText = res.desc;
+}
+function restart(){
+  current=0;
+  score = {};
+  resultList.forEach(r=>score[r.id]=0);
+  document.getElementById("page-result").classList.add("hidden");
+  document.getElementById("page-home").classList.remove("block");
+  document.getElementById("page-home").classList.add("block");
+}
+</script>
+</body>
+</html>

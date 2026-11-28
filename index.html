@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>趣味测试合集</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: { ink: '#1f2937', soft: '#f7f8fa' },
+      fontFamily: { sans: ['system-ui', 'sans-serif'] }
+    }
+  }
+}
+</script>
+<style>
+  .card-shadow { box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+  .lift { transition: transform .25s ease, box-shadow .25s ease; }
+  .lift:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(17,24,39,.12); }
+</style>
+</head>
+<body class="bg-soft min-h-screen">
+  <div class="max-w-2xl mx-auto px-4 py-10">
+
+    <header class="text-center mb-8">
+      <h1 class="text-[clamp(1.8rem,4.4vw,2.4rem)] font-bold text-ink mb-3">趣味测试合集</h1>
+      <p class="text-gray-500">选一个你感兴趣的，看看自己的隐藏设定</p>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+      <a href="food.html" class="lift bg-white rounded-3xl p-5 card-shadow flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-[#f7f3ee] flex items-center justify-center text-2xl">🍜</div>
+        <div class="flex-1">
+          <div class="font-semibold text-ink">本命美食搭子</div>
+          <div class="text-sm text-gray-500 mt-0.5">12 题 · 你的美食人格</div>
+        </div>
+        <span class="text-gray-300 text-xl">›</span>
+      </a>
+
+      <a href="pet.html" class="lift bg-white rounded-3xl p-5 card-shadow flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-[#f0fdf4] flex items-center justify-center text-2xl">🐾</div>
+        <div class="flex-1">
+          <div class="font-semibold text-ink">你适合养什么小动物</div>
+          <div class="text-sm text-gray-500 mt-0.5">12 题 · 小动物适配度</div>
+        </div>
+        <span class="text-gray-300 text-xl">›</span>
+      </a>
+
+      <a href="jianghu.html" class="lift bg-white rounded-3xl p-5 card-shadow flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-[#fef2f2] flex items-center justify-center text-2xl">⚔️</div>
+        <div class="flex-1">
+          <div class="font-semibold text-ink">古代江湖人设</div>
+          <div class="text-sm text-gray-500 mt-0.5">12 题 · 你的江湖身份</div>
+        </div>
+        <span class="text-gray-300 text-xl">›</span>
+      </a>
+
+      <a href="travel.html" class="lift bg-white rounded-3xl p-5 card-shadow flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-[#fff7ed] flex items-center justify-center text-2xl">🧭</div>
+        <div class="flex-1">
+          <div class="font-semibold text-ink">假期本命旅行方式</div>
+          <div class="text-sm text-gray-500 mt-0.5">12 题 · 你的旅行人格</div>
+        </div>
+        <span class="text-gray-300 text-xl">›</span>
+      </a>
+
+      <a href="workmate.html" class="lift bg-white rounded-3xl p-5 card-shadow flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-[#f0f9ff] flex items-center justify-center text-2xl">💼</div>
+        <div class="flex-1">
+          <div class="font-semibold text-ink">打工搭子</div>
+          <div class="text-sm text-gray-500 mt-0.5">12 题 · 你的理想同事</div>
+        </div>
+        <span class="text-gray-300 text-xl">›</span>
+      </a>
+
+      <a href="pattern.html" class="lift bg-white rounded-3xl p-5 card-shadow flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-[#faf5ff] flex items-center justify-center text-2xl">🪷</div>
+        <div class="flex-1">
+          <div class="font-semibold text-ink">本命国风纹样</div>
+          <div class="text-sm text-gray-500 mt-0.5">12 题 · 你的国风美学</div>
+        </div>
+        <span class="text-gray-300 text-xl">›</span>
+      </a>
+
+      <a href="game.html" class="lift bg-white rounded-3xl p-5 card-shadow flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-[#fdf2f8] flex items-center justify-center text-2xl">🎮</div>
+        <div class="flex-1">
+          <div class="font-semibold text-ink">本命小游戏类型</div>
+          <div class="text-sm text-gray-500 mt-0.5">12 题 · 你会玩上头的游戏</div>
+        </div>
+        <span class="text-gray-300 text-xl">›</span>
+      </a>
+
+    </div>
+
+    <p class="text-center text-xs text-gray-400 mt-10">全部为娱乐向小测试，题目均为 12 道 · 结果仅供玩乐</p>
+  </div>
+</body>
+</html>

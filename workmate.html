@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测一测，你的本命打工搭子</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#f97316',
+        soft: '#fff7ed',
+      },
+      fontFamily: {
+        sans: ['system-ui', 'sans-serif'],
+      },
+    }
+  }
+}
+</script>
+<style type="text/tailwindcss">
+@layer utilities {
+  .card-shadow {
+    box-shadow: 0 10px 30px rgba(249, 115, 22, 0.12);
+  }
+  .btn-hover {
+    transition: all 0.25s ease;
+  }
+  .btn-hover:hover {
+    transform: translateY(-2px);
+  }
+}
+</style>
+</head>
+<body class="bg-soft min-h-screen">
+<div id="app" class="max-w-xl mx-auto px-4 py-8">
+  <div id="page-home" class="block">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <h1 class="text-[clamp(1.7rem,4vw,2.2rem)] font-bold text-gray-800 mb-2">测一测，你的本命打工搭子</h1>
+      <p class="text-gray-500 mb-6">什么样同事搭档和你最合拍？</p>
+      <div class="text-left space-y-3 mb-8">
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>协作模式｜分工与沟通习惯</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>情绪搭配｜稳重型还是乐天派</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>工作节奏｜快冲选手或慢细选手</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>搭子价值｜搞钱、兜底还是陪吐槽</span>
+        </div>
+      </div>
+      <button onclick="startTest()" class="bg-primary text-white w-full py-4 rounded-2xl text-lg font-medium btn-hover">点击测试 →</button>
+      <p class="text-xs text-gray-400 mt-6">趣味测试仅供娱乐，祝工作顺利</p>
+    </div>
+  </div>
+  <div id="page-question" class="hidden">
+    <div class="bg-white rounded-3xl p-6 card-shadow">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-sm text-gray-400">题目 <span id="q-index">1</span>/12</span>
+        <div class="w-2/3 h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 8.333%"></div>
+        </div>
+      </div>
+      <h2 id="q-title" class="text-lg font-semibold text-gray-800 mb-6"></h2>
+      <div id="opt-wrap" class="space-y-3"></div>
+    </div>
+  </div>
+  <div id="page-result" class="hidden">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <p class="text-gray-500 mb-2">你的本命打工搭子是</p>
+      <h2 id="res-name" class="text-2xl font-bold text-primary mb-4"></h2>
+      <div id="res-desc" class="text-gray-600 text-left leading-relaxed mb-8"></div>
+      <button onclick="restart()" class="border border-primary text-primary w-full py-3 rounded-2xl font-medium btn-hover">重新测试</button>
+    </div>
+  </div>
+</div>
+<script>
+const resultList = [
+  {id:"steady",name:"靠谱兜底型搭子",desc:"细心稳重，很少出错。你慌的时候他能稳住局面，检查漏洞、把控细节，不抢功劳，默默托底。适合容易焦虑、怕出错、需要安全感的你。"},
+  {id:"idea",name:"脑洞灵感搭子",desc:"点子源源不断，擅长发散创意。卡壳没思路的时候找他， brainstorm 一把好手，思维跳脱有趣，适合创意、策划、设计类协作。"},
+  {id:"speed",name:"高效快冲搭子",desc:"执行力拉满，说干就干，不内耗不拖延。目标导向，推进项目飞快，适合同样想高效出成果、讨厌磨磨蹭蹭的你。"},
+  {id:"complain",name:"情绪共鸣吐槽搭子",desc:"懂你的委屈，一起合理吐槽，情绪价值满分。工作压力大的时候互相安慰，下班约饭唠嗑，主打一个情绪陪伴。"},
+  {id:"smooth",name:"沟通社交搭子",desc:"情商高，擅长对接、传话、和各方拉扯。难搞的对接人、复杂沟通交给它，帮你省去很多沟通内耗，社恐福音。"},
+  {id:"strict",name:"严谨质控搭子",desc:"火眼金睛，揪错小能手。文档、数据、排版细节全部盯牢，不允许马虎，适合需要有人帮你把关、减少返工的你。"},
+  {id:"relax",name:"佛系松弛搭子",desc:"心态超好，不卷不焦虑。不会催促你，帮你放慢节奏，提醒你别过度内耗，适合容易紧绷、经常过度加班的你。"},
+  {id:"learn",name:"经验前辈搭子",desc:"懂很多行业经验，愿意耐心教你。踩过很多坑，提前帮你避雷，带你成长，适合想要学习、快速提升能力的新人。"},
+  {id:"divide",name:"分工清晰搭子",desc:"边界感强，分工明明白白，权责清晰，不甩锅、不抢活。适合讨厌扯皮、喜欢清爽合作关系的你。"},
+  {id:"positive",name:"热血乐观搭子",desc:"永远积极，很少摆烂。项目难、压力大也能稳住士气，带动氛围，适合容易消极、容易被负面情绪影响的你。"},
+];
+const questions = [
+{title:"对接难缠的甲方，你希望搭子？",opt:[{txt:"帮我沟通周旋",score:"smooth"},{txt:"一起梳理需求避坑",score:"learn"},{txt:"帮我检查方案漏洞",score:"strict"},{txt:"稳住心态别生气",score:"relax"}]},
+{title:"做创意方案卡住没思路，你？",opt:[{txt:"找搭子一起头脑风暴",score:"idea"},{txt:"慢慢打磨不急着交",score:"relax"},{txt:"找前辈问问经验",score:"learn"},{txt:"先快速出一版初稿",score:"speed"}]},
+{title:"你最讨厌搭档？",opt:[{txt:"甩锅扯皮边界模糊",score:"divide"},{txt:"粗心频繁出错",score:"strict"},{txt:"拖延耽误进度",score:"speed"},{txt:"负能量持续内耗",score:"positive"}]},
+{title:"下班之后，你和搭子？",opt:[{txt:"偶尔约饭聊天吐槽",score:"complain"},{txt:"工作归工作，不私交",score:"divide"},{txt:"有空一起交流学习",score:"learn"},{txt:"互不打扰各自休息",score:"steady"}]},
+{title:"文档、报表类工作，需要？",opt:[{txt:"仔细核对，查漏改错",score:"strict"},{txt:"分工明确各做各的",score:"divide"},{txt:"快速做完提交",score:"speed"},{txt:"慢慢来不赶时间",score:"relax"}]},
+{title:"开会沟通，你更倾向？",opt:[{txt:"搭子帮我发言对接",score:"smooth"},{txt:"搭子负责输出想法",score:"idea"},{txt:"搭子把控时间推进议程",score:"speed"},{txt:"搭子帮我记录要点",score:"steady"}]},
+{title:"团队氛围你偏好？",opt:[{txt:"积极向上不摆烂",score:"positive"},{txt:"安静专注少废话",score:"strict"},{txt:"轻松佛系不内卷",score:"relax"},{txt:"有事说事清晰高效",score:"divide"}]},
+{title:"新同事过来合作，你优先看？",opt:[{txt:"稳不稳，靠不靠谱",score:"steady"},{txt:"沟通顺不顺畅",score:"smooth"},{txt:"做事快不快",score:"speed"},{txt:"态度积极与否",score:"positive"}]},
+{title:"需要对外汇报，你希望搭子？",opt:[{txt:"帮我润色梳理逻辑",score:"learn"},{txt:"帮我核对数据准确",score:"strict"},{txt:"帮我控场表达",score:"smooth"},{txt:"给我加油打气",score:"positive"}]},
+{title:"对接时最怕？",opt:[{txt:"对方表达模糊不清",score:"divide"},{txt:"来回拉扯消耗情绪",score:"complain"},{txt:"需求随时变动",score:"steady"},{txt:"沟通效率很低",score:"smooth"}]},
+{title:"空闲摸鱼时刻，你和搭子？",opt:[{txt:"小声吐槽工作",score:"complain"},{txt:"安静各自休息",score:"relax"},{txt:"聊聊行业干货",score:"learn"},{txt:"构思下一个创意",score:"idea"}]},
+{title:"你需要搭子给你？",opt:[{txt:"安全感，帮你托底",score:"steady"},{txt:"灵感和新思路",score:"idea"},{txt:"情绪陪伴共鸣",score:"complain"},{txt:"经验指导、避坑",score:"learn"}]},
+  ];
+let current = 0;
+let score = {};
+resultList.forEach(r=>score[r.id]=0);
+function startTest(){document.getElementById("page-home").classList.add("hidden");document.getElementById("page-question").classList.remove("hidden");showQuestion();}
+function showQuestion(){
+  const q = questions[current];
+  document.getElementById("q-index").innerText = current+1;
+  document.getElementById("q-title").innerText = q.title;
+  document.getElementById("progress-bar").style.width = ((current+1)/questions.length*100)+"%";
+  const wrap = document.getElementById("opt-wrap");wrap.innerHTML="";
+  q.opt.forEach(o=>{
+    const btn = document.createElement("button");
+    btn.className = "w-full text-left p-4 border border-gray-100 rounded-xl hover:bg-primary/5 hover:border-primary/40 transition-all";
+    btn.innerText = o.txt;
+    btn.onclick = ()=>{score[o.score]++;current++;if(current>=questions.length){showResult();}else{showQuestion();}}
+    wrap.appendChild(btn);
+  })
+}
+function showResult(){
+  document.getElementById("page-question").classList.add("hidden");
+  document.getElementById("page-result").classList.remove("hidden");
+  let maxS=-1,maxId="";for(let k in score){if(score[k]>maxS){maxS=score[k];maxId=k;}}
+  const res = resultList.find(x=>x.id===maxId);
+  document.getElementById("res-name").innerText = res.name;
+  document.getElementById("res-desc").innerText = res.desc;
+}
+function restart(){current=0;score={};resultList.forEach(r=>score[r.id]=0);document.getElementById("page-result").classList.add("hidden");document.getElementById("page-home").classList.remove("hidden");document.getElementById("page-home").classList.add("block");}
+</script>
+</body>
+</html>

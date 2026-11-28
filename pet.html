@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测一测，你适合养什么小动物</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#34d399',
+        soft: '#f0fdf4',
+      },
+      fontFamily: {
+        sans: ['system-ui', 'sans-serif'],
+      },
+    }
+  }
+}
+</script>
+<style type="text/tailwindcss">
+@layer utilities {
+  .card-shadow {
+    box-shadow: 0 10px 30px rgba(52, 211, 153, 0.12);
+  }
+  .btn-hover {
+    transition: all 0.25s ease;
+  }
+  .btn-hover:hover {
+    transform: translateY(-2px);
+  }
+}
+</style>
+</head>
+<body class="bg-soft min-h-screen">
+<div id="app" class="max-w-xl mx-auto px-4 py-8">
+  <div id="page-home" class="block">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <h1 class="text-[clamp(1.7rem,4vw,2.2rem)] font-bold text-gray-800 mb-2">测一测，你适合养什么小动物</h1>
+      <p class="text-gray-500 mb-6">根据你的性格节奏，找到和你适配的小家伙</p>
+      <div class="text-left space-y-3 mb-8">
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>陪伴模式｜黏人or独立随心选</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>精力匹配｜不消耗你的情绪</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>打理成本｜适配你的空闲时间</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>治愈人设｜属于你的专属陪伴</span>
+        </div>
+      </div>
+      <button onclick="startTest()" class="bg-primary text-white w-full py-4 rounded-2xl text-lg font-medium btn-hover">点击测试 →</button>
+      <p class="text-xs text-gray-400 mt-6">趣味测试仅供娱乐，云吸小动物专用</p>
+    </div>
+  </div>
+  <div id="page-question" class="hidden">
+    <div class="bg-white rounded-3xl p-6 card-shadow">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-sm text-gray-400">题目 <span id="q-index">1</span>/12</span>
+        <div class="w-2/3 h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 8.333%"></div>
+        </div>
+      </div>
+      <h2 id="q-title" class="text-lg font-semibold text-gray-800 mb-6"></h2>
+      <div id="opt-wrap" class="space-y-3"></div>
+    </div>
+  </div>
+  <div id="page-result" class="hidden">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <p class="text-gray-500 mb-2">最适合你的小动物是</p>
+      <h2 id="res-name" class="text-2xl font-bold text-primary mb-4"></h2>
+      <div id="res-desc" class="text-gray-600 text-left leading-relaxed mb-8"></div>
+      <button onclick="restart()" class="border border-primary text-primary w-full py-3 rounded-2xl font-medium btn-hover">重新测试</button>
+    </div>
+  </div>
+</div>
+<script>
+const resultList = [
+  {id:"cat",name:"小猫",desc:"你偏爱温柔又有边界感的陪伴！小猫可黏可高冷，不会过度消耗你，安静的时候各自独处，想贴贴的时候互相治愈，适配需要私人空间又渴望温柔陪伴的人。"},
+  {id:"dog",name:"小狗",desc:"热烈外向的你最适合小狗！它直白热情、毫无保留，会主动奔赴你，适合喜欢双向奔赴、需要鲜活热烈情绪陪伴，愿意花时间出门遛弯的人。"},
+  {id:"rabbit",name:"兔子",desc:"软乎乎安静治愈款！小兔子胆小温顺，安安静静不吵闹，适合喜欢软萌、偏爱低音量治愈氛围，节奏缓慢、不喜喧闹的温柔选手。"},
+  {id:"bird",name:"小鸟",desc:"灵动有趣、自带生机！小鸟叽叽喳喳充满活力，聪明爱互动，适合喜欢新鲜感、爱看灵动小生命，愿意慢慢陪它熟悉你的人。"},
+  {id:"hamster",name:"仓鼠",desc:"迷你省心治愈选手！占地小、打理简单，白天睡觉晚上活跃，适合上班族碎片治愈，不想承担太重养育压力、喜欢小小的可爱宝藏。"},
+  {id:"fish",name:"观赏鱼",desc:"静谧解压天花板！看鱼儿慢悠悠游动很安神，不用频繁互动，适合喜欢安静放空、需要一个治愈角落，不喜欢被打扰的人。"},
+  {id:"tortoise",name:"小乌龟",desc:"超长情佛系伙伴！节奏极慢、省心耐养，陪伴是细水长流型，性格安稳耐心，不追求热烈互动，喜欢长久安稳的羁绊。"},
+  {id:"ferret",name:"雪貂",desc:"调皮古灵精怪选手！精力旺盛、好奇心爆棚，爱玩爱闹，适合本身有趣、能接受调皮捣蛋，喜欢充满惊喜日常的人。"},
+  {id:"chinchilla",name:"龙猫",desc:"柔软慢热的小家伙！胆小敏感，需要慢慢信任，毛软软的，适合有耐心、不急于求成，愿意慢慢建立信任的温柔耐心党。"},
+  {id:"parrot",name:"鹦鹉",desc:"高智商话痨搭子！聪明、能学说话，互动感很强，适合喜欢聊天互动、享受趣味反馈，愿意花时间陪伴训练的人。"},
+];
+const questions = [
+{title:"空闲时间多吗？",opt:[{txt:"时间充裕，可以出门遛",score:"dog"},{txt:"只有晚上一小段空闲",score:"hamster"},{txt:"时间不稳定，经常忙",score:"tortoise"},{txt:"有空就慢慢陪它玩",score:"chinchilla"}]},
+{title:"打扫麻烦你介意吗？",opt:[{txt:"尽量少打扫最好",score:"fish"},{txt:"简单清理可以接受",score:"hamster"},{txt:"定期打理没问题",score:"rabbit"},{txt:"愿意花精力好好打理",score:"parrot"}]},
+{title:"你偏爱生命的节奏？",opt:[{txt:"慢悠悠，细水长流",score:"tortoise"},{txt:"活泼好动充满惊喜",score:"ferret"},{txt:"温柔慵懒松弛",score:"cat"},{txt:"灵动轻快有生机",score:"bird"}]},
+{title:"害怕小动物咬你吗？",opt:[{txt:"有点害怕被咬",score:"fish"},{txt:"慢慢熟悉就不怕",score:"chinchilla"},{txt:"能接受轻微试探",score:"parrot"},{txt:"不怕，喜欢互动",score:"dog"}]},
+{title:"你喜欢惊喜感吗？",opt:[{txt:"喜欢，天天有新花样",score:"ferret"},{txt:"一点点小惊喜就够",score:"bird"},{txt:"稳定平淡最安心",score:"tortoise"},{txt:"可热闹可安静",score:"cat"}]},
+{title:"刷短视频被哪种小动物吸引？",opt:[{txt:"高冷猫咪特写",score:"cat"},{txt:"小狗贴贴画面",score:"dog"},{txt:"龙猫蓬松毛发",score:"chinchilla"},{txt:"鹦鹉学说话",score:"parrot"}]},
+{title:"能不能接受掉毛？",opt:[{txt:"完全不想面对掉毛",score:"fish"},{txt:"少量掉毛可以接受",score:"hamster"},{txt:"定期梳毛没问题",score:"cat"},{txt:"大量掉毛也OK",score:"rabbit"}]},
+{title:"如果小动物生病？",opt:[{txt:"愿意投入精力治疗照顾",score:"parrot"},{txt:"担心麻烦，希望少生病",score:"tortoise"},{txt:"细心照顾不离不弃",score:"cat"},{txt:"会紧张担心很久",score:"rabbit"}]},
+{title:"你偏爱哪种叫声？",opt:[{txt:"清脆叽叽喳喳",score:"bird"},{txt:"小声软糯哼哼",score:"rabbit"},{txt:"几乎没有声音",score:"fish"},{txt:"开心时轻轻喵呜",score:"cat"}]},
+{title:"喜欢新鲜感，频繁换新爱好？",opt:[{txt:"喜欢新鲜有趣事物",score:"ferret"},{txt:"喜欢稳定长久爱好",score:"tortoise"},{txt:"介于两者之间",score:"cat"},{txt:"专一长久喜欢一件事",score:"chinchilla"}]},
+{title:"预算方面？",opt:[{txt:"预算充足，愿意投入",score:"parrot"},{txt:"中等预算，够用就好",score:"dog"},{txt:"低成本省心为主",score:"hamster"},{txt:"一次性投入，长期省心",score:"fish"}]},
+{title:"刷治愈短视频优先看？",opt:[{txt:"水族慢镜头",score:"fish"},{txt:"小狗奔跑",score:"dog"},{txt:"龙猫啃零食",score:"chinchilla"},{txt:"雪貂调皮玩耍",score:"ferret"}]},
+  ];
+let current = 0;
+let score = {};
+resultList.forEach(r=>score[r.id]=0);
+function startTest(){document.getElementById("page-home").classList.add("hidden");document.getElementById("page-question").classList.remove("hidden");showQuestion();}
+function showQuestion(){
+  const q = questions[current];
+  document.getElementById("q-index").innerText = current+1;
+  document.getElementById("q-title").innerText = q.title;
+  document.getElementById("progress-bar").style.width = ((current+1)/questions.length*100)+"%";
+  const wrap = document.getElementById("opt-wrap");wrap.innerHTML="";
+  q.opt.forEach(o=>{
+    const btn = document.createElement("button");
+    btn.className = "w-full text-left p-4 border border-gray-100 rounded-xl hover:bg-primary/5 hover:border-primary/40 transition-all";
+    btn.innerText = o.txt;
+    btn.onclick = ()=>{score[o.score]++;current++;if(current>=questions.length){showResult();}else{showQuestion();}}
+    wrap.appendChild(btn);
+  })
+}
+function showResult(){
+  document.getElementById("page-question").classList.add("hidden");
+  document.getElementById("page-result").classList.remove("hidden");
+  let maxS=-1,maxId="";for(let k in score){if(score[k]>maxS){maxS=score[k];maxId=k;}}
+  const res = resultList.find(x=>x.id===maxId);
+  document.getElementById("res-name").innerText = res.name;
+  document.getElementById("res-desc").innerText = res.desc;
+}
+function restart(){current=0;score={};resultList.forEach(r=>score[r.id]=0);document.getElementById("page-result").classList.add("hidden");document.getElementById("page-home").classList.remove("hidden");document.getElementById("page-home").classList.add("block");}
+</script>
+</body>
+</html>

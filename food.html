@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美食人格测试</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;}
+body{background:#f7f3ee;color:#333;padding:20px;max-width:720px;margin:0 auto;}
+h1{text-align:center;margin-bottom:30px;font-size:24px;}
+.question{background:#fff;padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #00000008;}
+.q-title{font-weight:600;margin-bottom:12px;line-height:1.5;}
+.opt{padding:10px 12px;border:1px solid #e2ddd6;border-radius:8px;margin:8px 0;cursor:pointer;transition:0.2s;}
+.opt:hover{border-color:#b8a99b;background:#faf7f3;}
+.opt.selected{background:#e9e2da;border-color:#b8a99b;}
+.result-box{background:#fff8ee;padding:20px;border-radius:12px;margin-top:24px;display:none;box-shadow:0 2px 8px #00000008;}
+.back{display:block;width:fit-content;margin:30px auto 0;padding:10px 24px;background:#444;color:#fff;border-radius:8px;text-decoration:none;text-align:center;}
+#submitBtn{width:100%;padding:12px;border:none;border-radius:10px;background:#776b60;color:#fff;font-size:16px;margin-top:10px;cursor:pointer;}
+</style>
+</head>
+<body>
+<h1>美食人格测试</h1>
+
+<div class="question" data-score="">
+<div class="q-title">1. 周末想吃大餐，你优先选？</div>
+<div class="opt" data-val="A">A. 重油重辣火锅</div>
+<div class="opt" data-val="B">B. 清淡鲜美的粤菜</div>
+<div class="opt" data-val="C">C. 风味丰富小吃摊</div>
+<div class="opt" data-val="D">D. 精致安静西餐</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">2. 奶茶甜度怎么选？</div>
+<div class="opt" data-val="A">A. 全糖，喜欢甜</div>
+<div class="opt" data-val="B">B. 微糖/三分糖</div>
+<div class="opt" data-val="C">C. 无糖，追求原味</div>
+<div class="opt" data-val="D">D. 不喝奶茶</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">3. 外出吃饭，你更看重？</div>
+<div class="opt" data-val="A">A. 味道好吃最重要</div>
+<div class="opt" data-val="B">B. 环境舒服安静</div>
+<div class="opt" data-val="C">C. 性价比高实惠</div>
+<div class="opt" data-val="D">D. 拍照好看出片</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">4. 面对陌生没吃过的食物？</div>
+<div class="opt" data-val="A">A. 大胆尝试新鲜事物</div>
+<div class="opt" data-val="B">B. 犹豫一下，少量试试</div>
+<div class="opt" data-val="C">C. 只选熟悉稳妥的</div>
+<div class="opt" data-val="D">D. 完全不想尝试</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">5. 口味偏好？</div>
+<div class="opt" data-val="A">A. 无辣不欢</div>
+<div class="opt" data-val="B">B. 偏爱酸甜口</div>
+<div class="opt" data-val="C">C. 喜欢咸香醇厚</div>
+<div class="opt" data-val="D">D. 偏爱清淡本味</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">6. 零食一般什么时候吃？</div>
+<div class="opt" data-val="A">A. 嘴闲随时吃</div>
+<div class="opt" data-val="B">B. 追剧的时候吃</div>
+<div class="opt" data-val="C">C. 饿了代餐吃</div>
+<div class="opt" data-val="D">D. 很少吃零食</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">7. 和朋友聚餐，点菜风格？</div>
+<div class="opt" data-val="A">A. 主动挑新奇菜</div>
+<div class="opt" data-val="B">B. 参考大家意见</div>
+<div class="opt" data-val="C">C. 让别人来点</div>
+<div class="opt" data-val="D">D. 只点自己爱吃的</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">8. 更喜欢哪种主食？</div>
+<div class="opt" data-val="A">A. 面食：面条、包子</div>
+<div class="opt" data-val="B">B. 米饭类</div>
+<div class="opt" data-val="C">C. 薯类杂粮</div>
+<div class="opt" data-val="D">D. 甜点面包</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">9. 吃到不合口味的菜？</div>
+<div class="opt" data-val="A">A. 直接吐槽不好吃</div>
+<div class="opt" data-val="B">B. 默默不吃它</div>
+<div class="opt" data-val="C">C. 勉强吃完尊重店家</div>
+<div class="opt" data-val="D">D. 礼貌委婉评价</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">10. 夜宵你的选择？</div>
+<div class="opt" data-val="A">A. 烧烤小龙虾</div>
+<div class="opt" data-val="B">B. 粥、馄饨这类温和的</div>
+<div class="opt" data-val="C">C. 水果酸奶</div>
+<div class="opt" data-val="D">D. 不吃夜宵</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">11. 你对待美食的态度？</div>
+<div class="opt" data-val="A">A. 美食是快乐解药</div>
+<div class="opt" data-val="B">B. 好好吃饭是日常</div>
+<div class="opt" data-val="C">C. 吃饱就行，不讲究</div>
+<div class="opt" data-val="D">D. 饮食很克制自律</div>
+</div>
+
+<div class="question" data-score="">
+<div class="q-title">12. 外出探店，你优先看？</div>
+<div class="opt" data-val="A">A. 食客真实评价口味</div>
+<div class="opt" data-val="B">B. 距离方便程度</div>
+<div class="opt" data-val="C">C. 价格套餐</div>
+<div class="opt" data-val="D">D. 网红推荐</div>
+</div>
+
+<button id="submitBtn">查看测试结果</button>
+<div class="result-box" id="resultBox">
+<h3>你的美食人格：<span id="resTitle"></span></h3>
+<p id="resText"></p>
+</div>
+
+<a href="index.html" class="back">返回首页</a>
+
+<script>
+const optList = document.querySelectorAll('.opt');
+const submitBtn = document.getElementById('submitBtn');
+const resultBox = document.getElementById('resultBox');
+const resTitle = document.getElementById('resTitle');
+const resText = document.getElementById('resText');
+
+optList.forEach(opt=>{
+    opt.onclick = ()=>{
+        // 同一题取消其他选中
+        const parent = opt.closest('.question');
+        parent.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+        opt.classList.add('selected');
+        parent.dataset.choose = opt.dataset.val;
+    }
+})
+
+submitBtn.onclick = ()=>{
+    const questions = document.querySelectorAll('.question');
+    let countA=0,countB=0,countC=0,countD=0;
+    for(let q of questions){
+        const v = q.dataset.choose;
+        if(v==='A') countA++;
+        if(v==='B') countB++;
+        if(v==='C') countC++;
+        if(v==='D') countD++;
+    }
+    // 判断有没有没选完
+    const allChoose = Array.from(questions).every(q=>q.dataset.choose);
+    if(!allChoose){
+        alert("请把全部题目选择完毕！");
+        return;
+    }
+    let title,desc;
+    if(countA >= countB && countA >= countC && countA >= countD){
+        title = "热烈尝鲜型吃货";
+        desc = "你热爱烟火气，愿意接纳各种新奇口味，情绪很容易被美食带动，性格外放直率，享受食物带来的热烈快乐，敢尝试、爱热闹。";
+    }else if(countB >= countA && countB >= countC && countB >= countD){
+        title = "温和平衡型食客";
+        desc = "口味包容度很高，不喜极端，懂得享受舒服松弛的饮食节奏。待人温和，擅长兼顾自己和别人感受，偏爱安稳舒服的体验。";
+    }else if(countC >= countA && countC >= countB && countC >= countD){
+        title = "务实简约型干饭人";
+        desc = "你很务实，不追网红噱头，重视性价比和熟悉的安全感。做事踏实，不爱折腾，满足基础需求就足够，是稳重靠谱的类型。";
+    }else{
+        title = "精致自律型美食家";
+        desc = "你对饮食有自己标准，克制且有审美，不盲目跟风。注重质感、氛围，有自己的节奏和坚持，对生活品质有要求。";
+    }
+    resTitle.innerText = title;
+    resText.innerText = desc;
+    resultBox.style.display = "block";
+    resultBox.scrollIntoView({behavior:"smooth"});
+}
+</script>
+</body>
+</html>

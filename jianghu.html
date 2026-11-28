@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测一测，你的古代江湖人设</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#9333ea',
+        soft: '#faf5ff',
+      },
+      fontFamily: {
+        sans: ['system-ui', 'sans-serif'],
+      },
+    }
+  }
+}
+</script>
+<style type="text/tailwindcss">
+@layer utilities {
+  .card-shadow {
+    box-shadow: 0 10px 30px rgba(147, 51, 234, 0.12);
+  }
+  .btn-hover {
+    transition: all 0.25s ease;
+  }
+  .btn-hover:hover {
+    transform: translateY(-2px);
+  }
+}
+</style>
+</head>
+<body class="bg-soft min-h-screen">
+<div id="app" class="max-w-xl mx-auto px-4 py-8">
+  <div id="page-home" class="block">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <h1 class="text-[clamp(1.7rem,4vw,2.2rem)] font-bold text-gray-800 mb-2">测一测，你的古代江湖人设</h1>
+      <p class="text-gray-500 mb-6">踏入江湖，你会成为哪一类侠客？</p>
+      <div class="text-left space-y-3 mb-8">
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>江湖立场｜你的行事准则</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>武功路数｜专属风格气质</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>交友模式｜江湖知己缘分</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-600">
+          <i class="fa fa-check text-primary"></i>
+          <span>宿命底色｜独属于你的江湖故事</span>
+        </div>
+      </div>
+      <button onclick="startTest()" class="bg-primary text-white w-full py-4 rounded-2xl text-lg font-medium btn-hover">点击测试 →</button>
+      <p class="text-xs text-gray-400 mt-6">趣味测试仅供娱乐，圆一场江湖梦</p>
+    </div>
+  </div>
+  <div id="page-question" class="hidden">
+    <div class="bg-white rounded-3xl p-6 card-shadow">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-sm text-gray-400">题目 <span id="q-index">1</span>/12</span>
+        <div class="w-2/3 h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 8.333%"></div>
+        </div>
+      </div>
+      <h2 id="q-title" class="text-lg font-semibold text-gray-800 mb-6"></h2>
+      <div id="opt-wrap" class="space-y-3"></div>
+    </div>
+  </div>
+  <div id="page-result" class="hidden">
+    <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <p class="text-gray-500 mb-2">你的江湖人设是</p>
+      <h2 id="res-name" class="text-2xl font-bold text-primary mb-4"></h2>
+      <div id="res-desc" class="text-gray-600 text-left leading-relaxed mb-8"></div>
+      <button onclick="restart()" class="border border-primary text-primary w-full py-3 rounded-2xl font-medium btn-hover">重新测试</button>
+    </div>
+  </div>
+</div>
+<script>
+const resultList = [
+  {id:"swordsman",name:"名门正派剑客",desc:"心怀道义、守礼知节，一身正气。剑法端正沉稳，重承诺、守规矩，不会为捷径舍弃本心，是江湖里让人信赖、愿意托付后背的正道侠客。"},
+  {id:"ranger",name:"山野散人游侠",desc:"不受门派束缚，独来独往，随心而行。不喜江湖纷争，路见不平才出手，偏爱山川旷野，来无踪迹去无牵挂，自由是你的第一信条。"},
+  {id:"assassin",name:"隐世刺客",desc:"冷静内敛，心思缜密，行事低调。不轻易展露锋芒，看破不说破，有自己的底线，不为名利滥杀，只遵从内心认定的对错，藏于人海。"},
+  {id:"healer",name:"悬壶医仙",desc:"以医术行走江湖，慈悲温柔，救人为先。不喜杀伐，相信人心尚有善念，随身带着药囊，医治恩怨情仇里满身伤痕的江湖人。"},
+  {id:"bandit",name:"快意山大王",desc:"豪爽坦荡，重情重义，劫富济贫。不爱朝堂规矩，讨厌伪君子，兄弟义气大过一切，大碗喝酒大口吃肉，活得热烈坦荡。"},
+  {id:"wizard",name:"奇门术士",desc:"通晓阵法、术法、机关，心思奇巧。脑洞大、擅长布局，不硬碰硬，善用巧计化解危机，自带神秘氛围感，旁人很难猜透你的想法。"},
+  {id:"dancer",name:"红袖影姬",desc:"以舞姿、软刃为武，风情灵动，心思玲珑。擅长观察人心，懂得周旋各方势力，看似柔弱，实则进退有度，自保能力极强。"},
+  {id:"monk",name:"清修禅僧",desc:"看淡纷争，内心平和，修心为先。不争输赢，不喜厮杀，看透执念，遇到争端习惯劝和，以慈悲化解戾气，温柔而有力量。"},
+  {id:"hermit",name:"世外隐者",desc:"久居深山不问世事，修为高深却不爱扬名。厌倦江湖名利喧嚣，独守一方山居，只有有缘人才能寻到你。"},
+  {id:"merchant",name:"江湖行商",desc:"走南闯北见多识广，八面玲珑，消息灵通。不靠武力硬拼，以智谋和人脉游走江湖，懂得权衡利弊，守住自己一方安稳。"},
+];
+const questions = [
+{title:"比武较量，你看重？",opt:[{txt:"光明正大，堂堂正正",score:"swordsman"},{txt:"尽兴就好，不计输赢",score:"ranger"},{txt:"一招制敌，速战速决",score:"assassin"},{txt:"尽量避免争斗",score:"monk"}]},
+{title:"身上随身带着？",opt:[{txt:"长剑一柄",score:"swordsman"},{txt:"酒壶和干粮",score:"ranger"},{txt:"药囊银针",score:"healer"},{txt:"机关暗器",score:"wizard"}]},
+{title:"名声于你？",opt:[{txt:"爱惜名声，不毁清誉",score:"swordsman"},{txt:"无名无姓最好",score:"ranger"},{txt:"名声是负担",score:"hermit"},{txt:"名声可以用来交易信息",score:"merchant"}]},
+{title:"朋友陷入两难抉择，你？",opt:[{txt:"劝他坚守道义",score:"swordsman"},{txt:"陪他随心选择",score:"ranger"},{txt:"帮他谋划最优出路",score:"wizard"},{txt:"帮他疗伤安抚心绪",score:"healer"}]},
+{title:"面对伪善的名门大佬？",opt:[{txt:"当面揭穿其虚伪",score:"swordsman"},{txt:"绕道远离是非",score:"ranger"},{txt:"暗中收集证据",score:"assassin"},{txt:"不想卷入纷争",score:"monk"}]},
+{title:"你的武器偏好？",opt:[{txt:"长剑",score:"swordsman"},{txt:"短刃",score:"assassin"},{txt:"绸带软刃",score:"dancer"},{txt:"机关傀儡",score:"wizard"}]},
+{title:"闲暇之时，你会？",opt:[{txt:"练剑精进功法",score:"swordsman"},{txt:"饮酒看山河落日",score:"ranger"},{txt:"研读医书药方",score:"healer"},{txt:"打坐静心修禅",score:"monk"}]},
+{title:"江湖邀约，你更愿意赴？",opt:[{txt:"武林正道大会",score:"swordsman"},{txt:"山野友人小聚",score:"ranger"},{txt:"黑市秘密交易",score:"merchant"},{txt:"深山隐者茶会",score:"hermit"}]},
+{title:"你擅长？",opt:[{txt:"正面交手对决",score:"swordsman"},{txt:"独自长途跋涉",score:"ranger"},{txt:"打探各路消息",score:"merchant"},{txt:"布阵设局",score:"wizard"}]},
+{title:"酒对你来说？",opt:[{txt:"庆功和知己共饮",score:"swordsman"},{txt:"独行路上的陪伴",score:"ranger"},{txt:"应酬交际的工具",score:"merchant"},{txt:"不贪杯，浅尝即可",score:"monk"}]},
+{title:"喜欢的风景？",opt:[{txt:"崇山峻岭，正气浩荡",score:"swordsman"},{txt:"旷野荒原自由辽阔",score:"ranger"},{txt:"幽深古林隐秘安静",score:"hermit"},{txt:"闹市街巷人间烟火",score:"merchant"}]},
+{title:"你愿意收徒弟吗？",opt:[{txt:"愿意，传授正道剑法",score:"swordsman"},{txt:"随缘，遇到有缘人才教",score:"hermit"},{txt:"不愿，怕牵绊太多",score:"assassin"},{txt:"愿意传授医术救人",score:"healer"}]},
+  ];
+let current = 0;
+let score = {};
+resultList.forEach(r=>score[r.id]=0);
+function startTest(){document.getElementById("page-home").classList.add("hidden");document.getElementById("page-question").classList.remove("hidden");showQuestion();}
+function showQuestion(){
+  const q = questions[current];
+  document.getElementById("q-index").innerText = current+1;
+  document.getElementById("q-title").innerText = q.title;
+  document.getElementById("progress-bar").style.width = ((current+1)/questions.length*100)+"%";
+  const wrap = document.getElementById("opt-wrap");wrap.innerHTML="";
+  q.opt.forEach(o=>{
+    const btn = document.createElement("button");
+    btn.className = "w-full text-left p-4 border border-gray-100 rounded-xl hover:bg-primary/5 hover:border-primary/40 transition-all";
+    btn.innerText = o.txt;
+    btn.onclick = ()=>{score[o.score]++;current++;if(current>=questions.length){showResult();}else{showQuestion();}}
+    wrap.appendChild(btn);
+  })
+}
+function showResult(){
+  document.getElementById("page-question").classList.add("hidden");
+  document.getElementById("page-result").classList.remove("hidden");
+  let maxS=-1,maxId="";for(let k in score){if(score[k]>maxS){maxS=score[k];maxId=k;}}
+  const res = resultList.find(x=>x.id===maxId);
+  document.getElementById("res-name").innerText = res.name;
+  document.getElementById("res-desc").innerText = res.desc;
+}
+function restart(){current=0;score={};resultList.forEach(r=>score[r.id]=0);document.getElementById("page-result").classList.add("hidden");document.getElementById("page-home").classList.remove("hidden");document.getElementById("page-home").classList.add("block");}
+</script>
+</body>
+</html>
