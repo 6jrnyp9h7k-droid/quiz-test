@@ -15,11 +15,14 @@ h1{text-align:center;margin-bottom:30px;font-size:24px;}
 .opt.selected{background:#e9e2da;border-color:#b8a99b;}
 .result-box{background:#fff8ee;padding:20px;border-radius:12px;margin-top:24px;display:none;box-shadow:0 2px 8px #00000008;}
 .back{display:block;width:fit-content;margin:30px auto 0;padding:10px 24px;background:#444;color:#fff;border-radius:8px;text-decoration:none;text-align:center;}
+.cover{display:block;width:100%;border-radius:14px;margin-bottom:18px;}
+.res-img{display:block;width:170px;height:170px;object-fit:contain;margin:0 auto 12px;}
 #submitBtn{width:100%;padding:12px;border:none;border-radius:10px;background:#776b60;color:#fff;font-size:16px;margin-top:10px;cursor:pointer;}
 </style>
 </head>
 <body>
 <h1>美食人格测试</h1>
+<img class="cover" src="cover-food.png" alt="封面图">
 
 <div class="question" data-score="">
 <div class="q-title">1. 周末想吃大餐，你优先选？</div>
@@ -119,6 +122,7 @@ h1{text-align:center;margin-bottom:30px;font-size:24px;}
 
 <button id="submitBtn">查看测试结果</button>
 <div class="result-box" id="resultBox">
+<img class="res-img" id="resImg" alt="结果图">
 <h3>你的美食人格：<span id="resTitle"></span></h3>
 <p id="resText"></p>
 </div>
@@ -158,22 +162,27 @@ submitBtn.onclick = ()=>{
         alert("请把全部题目选择完毕！");
         return;
     }
-    let title,desc;
+    let title,desc,imgFile;
     if(countA >= countB && countA >= countC && countA >= countD){
         title = "热烈尝鲜型吃货";
+        imgFile = "res-food-hot.png";
         desc = "你热爱烟火气，愿意接纳各种新奇口味，情绪很容易被美食带动，性格外放直率，享受食物带来的热烈快乐，敢尝试、爱热闹。";
     }else if(countB >= countA && countB >= countC && countB >= countD){
         title = "温和平衡型食客";
+        imgFile = "res-food-balanced.png";
         desc = "口味包容度很高，不喜极端，懂得享受舒服松弛的饮食节奏。待人温和，擅长兼顾自己和别人感受，偏爱安稳舒服的体验。";
     }else if(countC >= countA && countC >= countB && countC >= countD){
         title = "务实简约型干饭人";
+        imgFile = "res-food-practical.png";
         desc = "你很务实，不追网红噱头，重视性价比和熟悉的安全感。做事踏实，不爱折腾，满足基础需求就足够，是稳重靠谱的类型。";
     }else{
         title = "精致自律型美食家";
+        imgFile = "res-food-refined.png";
         desc = "你对饮食有自己标准，克制且有审美，不盲目跟风。注重质感、氛围，有自己的节奏和坚持，对生活品质有要求。";
     }
     resTitle.innerText = title;
     resText.innerText = desc;
+    document.getElementById("resImg").src = imgFile;
     resultBox.style.display = "block";
     resultBox.scrollIntoView({behavior:"smooth"});
 }

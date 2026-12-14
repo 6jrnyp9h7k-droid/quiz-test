@@ -39,6 +39,7 @@ tailwind.config = {
 <div id="app" class="max-w-xl mx-auto px-4 py-8">
   <div id="page-home" class="block">
     <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <img src="cover-travel.png" alt="封面图" class="w-full aspect-[16/9] object-cover rounded-2xl mb-6 shadow-sm">
       <h1 class="text-[clamp(1.7rem,4vw,2.2rem)] font-bold text-gray-800 mb-2">测一测，你的假期本命旅行方式</h1>
       <p class="text-gray-500 mb-6">找到最适配你性格的出行节奏</p>
       <div class="text-left space-y-3 mb-8">
@@ -77,6 +78,7 @@ tailwind.config = {
   </div>
   <div id="page-result" class="hidden">
     <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <img id="res-img" alt="结果图" class="w-44 h-44 mx-auto object-contain mb-2">
       <p class="text-gray-500 mb-2">你的本命旅行方式是</p>
       <h2 id="res-name" class="text-2xl font-bold text-primary mb-4"></h2>
       <div id="res-desc" class="text-gray-600 text-left leading-relaxed mb-8"></div>
@@ -134,6 +136,8 @@ function showResult(){
   document.getElementById("page-result").classList.remove("hidden");
   let maxS=-1,maxId="";for(let k in score){if(score[k]>maxS){maxS=score[k];maxId=k;}}
   const res = resultList.find(x=>x.id===maxId);
+  document.getElementById("res-img").src = "res-travel-" + res.id + ".png";
+
   document.getElementById("res-name").innerText = res.name;
   document.getElementById("res-desc").innerText = res.desc;
 }

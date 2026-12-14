@@ -40,6 +40,7 @@ tailwind.config = {
   <!-- 首页 -->
   <div id="page-home" class="block">
     <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <img src="cover-game.png" alt="封面图" class="w-full aspect-[16/9] object-cover rounded-2xl mb-6 shadow-sm">
       <h1 class="text-[clamp(1.7rem,4vw,2.2rem)] font-bold text-gray-800 mb-2">测一测，你的本命小游戏类型</h1>
       <p class="text-gray-500 mb-6">凭你的偏好，匹配最戳你的游戏品类</p>
       <div class="text-left space-y-3 mb-8">
@@ -82,6 +83,7 @@ tailwind.config = {
   <!-- 结果页 -->
   <div id="page-result" class="hidden">
     <div class="bg-white rounded-3xl p-8 card-shadow text-center">
+      <img id="res-img" alt="结果图" class="w-44 h-44 mx-auto object-contain mb-2">
       <p class="text-gray-500 mb-2">你的本命小游戏类型是</p>
       <h2 id="res-name" class="text-2xl font-bold text-primary mb-4"></h2>
       <div id="res-desc" class="text-gray-600 text-left leading-relaxed mb-8"></div>
@@ -261,6 +263,9 @@ function showResult(){
     }
   }
   const res = resultList.find(x=>x.id===maxId);
+  const imgMap = {"解谜": "puzzle", "合成": "synth", "换装": "dressup", "放置": "idle", "消除": "match3", "建造": "build", "种菜": "farm", "文字": "word", "slg": "slg", "剧情": "story"};
+  document.getElementById("res-img").src = "res-game-" + (imgMap[res.id] || "story") + ".png";
+
   document.getElementById("res-name").innerText = res.name;
   document.getElementById("res-desc").innerText = res.desc;
 }
